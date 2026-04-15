@@ -1,0 +1,36 @@
+import os
+import logging
+from telegram import Update
+from telegram.ext import Application, CommandHandler, MessageHandler, filters, ContextTypes
+import google.generativeai as genai
+
+# Настройка логирования
+logging.basicConfig(format='%(asctime)s - %(name)s - %(levelname)s - %(message)s', level=logging.INFO)
+
+# Получаем переменные окружения
+TELEGRAM_TOKEN = os.environ.get('8524284086:AAEsunBNTc1TimXvz0dEYsE0dvZHCbCg4ek')
+GEMINI_API_KEY = os.environ.get('AIzaSyDj9KwhEi6OVAt4KWPcvz7REP0f-st2XBs')
+
+# Настройка Google Gemini
+genai.configure(api_key=GEMINI_API_KEY)
+model = genai.GenerativeModel('gemini-1.5-flash')
+
+async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    await update.message.reply_text('Привет! Я ваш ИИ-ассистент. Задайте мне вопрос.')
+
+async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    user_message = update.message.text
+    try:
+        response = model.generate_content(user_message)
+        await update.message.reply_text(response.text)
+    except Exception as e:
+        logging.error(f"Ошибка при обращении к Gemini: {e}")
+        await update.message.reply_text("Извините, что-то пошло не так.")
+
+if __name__ == '__main__':
+    app = Application.builder().token(TELEGRAM_TOKEN).build()
+    app.add_handler(CommandHandler("start", start))
+    app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, handle_message))
+    
+    logging.info("Бот запущен и ждет сообщений...")
+    app.run_polling()
