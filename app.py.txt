@@ -4,14 +4,14 @@ from telegram import Update
 from telegram.ext import Application, CommandHandler, MessageHandler, filters, ContextTypes
 import google.generativeai as genai
 
-# Настройка логирования
+
 logging.basicConfig(format='%(asctime)s - %(name)s - %(levelname)s - %(message)s', level=logging.INFO)
 
-# Получаем переменные окружения
-TELEGRAM_TOKEN = os.environ.get('8524284086:AAEsunBNTc1TimXvz0dEYsE0dvZHCbCg4ek')
-GEMINI_API_KEY = os.environ.get('AIzaSyDj9KwhEi6OVAt4KWPcvz7REP0f-st2XBs')
 
-# Настройка Google Gemini
+TELEGRAM_TOKEN = os.environ.get(8524284086:AAEsunBNTc1TimXvz0dEYsE0dvZHCbCg4ek)
+GEMINI_API_KEY = os.environ.get(AIzaSyDj9KwhEi6OVAt4KWPcvz7REP0f-st2XBs)
+
+
 genai.configure(api_key=GEMINI_API_KEY)
 model = genai.GenerativeModel('gemini-1.5-flash')
 
